@@ -1,0 +1,39 @@
+# Keil MDK-ARM build outputs
+MDK-ARM/*.lst
+MDK-ARM/*.o
+MDK-ARM/*.d
+MDK-ARM/*.crf
+MDK-ARM/*.htm
+MDK-ARM/*.dep
+MDK-ARM/*.axf
+MDK-ARM/*.lnp
+MDK-ARM/*.sct
+MDK-ARM/*.tra
+MDK-ARM/*.iex
+MDK-ARM/*.dbgconf
+MDK-ARM/*.uvguix.*
+MDK-ARM/Objects/
+MDK-ARM/Listings/
+MDK-ARM/RTE/
+MDK-ARM/DebugConfig/
+MDK-ARM/EventRecorderStub.scvd
+MDK-ARM/.vscode/
+
+# IDE settings
+*.uvoptx
+*.uvguix.*
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+*.log
