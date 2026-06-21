@@ -13,11 +13,11 @@
 uint16_t TOF_Distance_L = 0;
 uint16_t TOF_Distance_R = 0;
 
-//Ñ­»·¶ÓÁĞ½âÎö³öµÄÓĞĞ§Êı¾İ
+// ä»ç¯å½¢é˜Ÿåˆ—ä¸­å–å‡ºçš„æœ‰æ•ˆæŒ‡ä»¤
 uint8_t TOF_DATA_L[COMMAND_LENGTH] = {0};
 uint8_t TOF_DATA_R[COMMAND_LENGTH] = {0};
 
-//ÖĞ¶ÏĞ´ÈëÑ­»·¶ÓÁĞµÄÊı¾İ£¬×î³¤ÊÇ20B
+// ç”¨äºè¯»å†™ç¯å½¢é˜Ÿåˆ—çš„æ•°æ®ï¼Œæœ€é•¿ 20B
 uint8_t TOF_DATA_L_Buffer[20] = {0};
 uint8_t TOF_DATA_R_Buffer[20] = {0};
 
@@ -32,22 +32,22 @@ void Update_TOF(void)
     HAL_UART_Receive_DMA(&TOF_USART_R, TOF_DATA_R_Buffer, 10);
 }
 
-//Êı¾İ½â°ü
+// æ•°æ®è§£æ
 void Decode_TOF_Data(void)
 {
-    // ³¢ÊÔ´ÓTOF_L ¶ÓÁĞÈ¡Ö¸Áî
+    // å°è¯•ä» TOF_L æå–æŒ‡ä»¤
     uint8_t len_L = Command_GetCommand(&TOFCmd_L, TOF_DATA_L);
-    if (len_L == COMMAND_LENGTH) 
+    if (len_L == COMMAND_LENGTH)
     {
-        // ´¦ÀíTOF_L Ö¸Áî
+        // è§£æ TOF_L æŒ‡ä»¤
         TOF_Distance_L = (uint16_t)(((TOF_DATA_L[3] << 24) + (TOF_DATA_L[4] << 16) + (TOF_DATA_L[5] << 8) + TOF_DATA_L[6]) / 100.0f);
     }
 
-    // ³¢ÊÔ´ÓTOF_R ¶ÓÁĞÈ¡Ö¸Áî
+    // å°è¯•ä» TOF_R æå–æŒ‡ä»¤
     uint8_t len_R = Command_GetCommand(&TOFCmd_R, TOF_DATA_R);
-    if (len_R == COMMAND_LENGTH) 
+    if (len_R == COMMAND_LENGTH)
     {
-        // ´¦ÀíTOF_R Ö¸Áî
+        // è§£æ TOF_R æŒ‡ä»¤
         TOF_Distance_R = (uint16_t)(((TOF_DATA_R[3] << 24) + (TOF_DATA_R[4] << 16) + (TOF_DATA_R[5] << 8) + TOF_DATA_R[6]) / 100.0f);
     }
 }

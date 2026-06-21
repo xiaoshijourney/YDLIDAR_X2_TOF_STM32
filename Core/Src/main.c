@@ -152,6 +152,15 @@ int main(void)
   {
     Decode_Lidar_Data();
     Decode_TOF_Data();
+
+    // OLED 雷达图显示 (默认关闭 — 开销大, 会阻塞主循环)
+    // 功能: 将 LIDAR_DISTANCE[360] 的 360° 距离数据以极坐标形式
+    //       绘制到 128×64 OLED 屏幕上, 屏幕中心为雷达位置
+    // 使用: 取消下面一行注释即可开启, 需确保 OLED 已初始化
+    // DrawRadarPoints();
+
+    HAL_Delay(1);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

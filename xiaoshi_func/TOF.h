@@ -12,11 +12,11 @@ extern uint8_t TOF_DATA_L_Buffer[20];
 extern uint8_t TOF_DATA_R_Buffer[20];
 
 
-//TOFÁ¬½ÓµÄ´®¿Ú
+// TOF è¿æ¥çš„ä¸²å£
 #define TOF_USART_L huart2
 #define TOF_USART_R huart3
 
-//ÓÃ»§Ê¹ÓÃº¯Êı
+// ç”¨æˆ·ä½¿ç”¨å‡½æ•°
 extern void Update_TOF(void);
 extern void Decode_TOF_Data(void);
 #endif

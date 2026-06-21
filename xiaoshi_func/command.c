@@ -7,20 +7,19 @@
 uint8_t TOF_L_RESV_TIMEOUT = 0, TOF_R_RESV_TIMEOUT = 0, LIDAR_RESV_TIMEOUT = 0;
 
 
-
-//AFFA + LIDAR360B + TOFL1B + TOFR1B + DIR1B + USER3B + BEEB = 370
+// AFFA + LIDAR360B + TOFL1B + TOFR1B + DIR1B + USER3B + BEEB = 370
 uint16_t SPI_DATA[190] = {0};
 
-// TOF_L ¶ÓÁĞÊµÀı¶¨Òå
-TOFCmd_t TOFCmd_L = {0};  
-// TOF_R ¶ÓÁĞÊµÀı¶¨Òå
-TOFCmd_t TOFCmd_R = {0};  
+// TOF_L çš„å®ä¾‹ï¼ˆå®é™…å®šä¹‰ï¼‰
+TOFCmd_t TOFCmd_L = {0};
+// TOF_R çš„å®ä¾‹ï¼ˆå®é™…å®šä¹‰ï¼‰
+TOFCmd_t TOFCmd_R = {0};
 
 
 /**
- * @brief Ôö¼Ó¶ÁË÷Òı£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue ¶ÓÁĞÊµÀıÖ¸Õë
- * @param length ÒªÔö¼ÓµÄ³¤¶È
+ * @brief ç§»åŠ¨é˜Ÿåˆ—è¯»æŒ‡é’ˆ
+ * @param queue é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @param length è¦ç§»åŠ¨çš„é•¿åº¦
  */
 void Command_AddReadIndex(TOFCmd_t *queue, uint8_t length) {
     queue->readIndex += length;
@@ -29,10 +28,10 @@ void Command_AddReadIndex(TOFCmd_t *queue, uint8_t length) {
 
 
 /**
- * @brief °´Ë÷Òı¶ÁÈ¡Êı¾İ£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue ¶ÓÁĞÊµÀıÖ¸Õë
- * @param i Òª¶ÁÈ¡µÄÊı¾İË÷Òı
- * @return ¶ÔÓ¦Î»ÖÃµÄÊı¾İ
+ * @brief ä»é˜Ÿåˆ—ä¸­è¯»å–æ•°æ®
+ * @param queue é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @param i è¦è¯»å–çš„æ•°æ®ç´¢å¼•
+ * @return å¯¹åº”ä½ç½®çš„æ•°æ®
  */
 uint8_t Command_Read(TOFCmd_t *queue, uint8_t i) {
     uint8_t index = i % BUFFER_SIZE;
@@ -41,12 +40,12 @@ uint8_t Command_Read(TOFCmd_t *queue, uint8_t i) {
 
 
 /**
- * @brief »ñÈ¡Î´´¦ÀíÊı¾İ³¤¶È£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue ¶ÓÁĞÊµÀıÖ¸Õë
- * @return Î´´¦ÀíÊı¾İ³¤¶È 
- *         - 0: »º³åÇø¿Õ
- *         - 1~BUFFER_SIZE-1: Õı³£Î´´¦Àí³¤¶È
- *         - BUFFER_SIZE: »º³åÇøÂú
+ * @brief è·å–æœªå¤„ç†æ•°æ®é•¿åº¦
+ * @param queue é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @return æœªå¤„ç†æ•°æ®é•¿åº¦
+ *         - 0: é˜Ÿåˆ—ç©º
+ *         - 1~BUFFER_SIZE-1: æœ‰æœªå¤„ç†æ•°æ®
+ *         - BUFFER_SIZE: é˜Ÿåˆ—æ»¡
  */
 uint8_t Command_GetLength(TOFCmd_t *queue) {
     return (queue->writeIndex + BUFFER_SIZE - queue->readIndex) % BUFFER_SIZE;
@@ -54,12 +53,12 @@ uint8_t Command_GetLength(TOFCmd_t *queue) {
 
 
 /**
- * @brief »ñÈ¡»º³åÇøÊ£Óà¿Õ¼ä£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue ¶ÓÁĞÊµÀıÖ¸Õë
- * @return Ê£Óà¿Õ¼ä 
- *         - 0: »º³åÇøÂú
- *         - 1~BUFFER_SIZE-1: Õı³£Ê£Óà¿Õ¼ä
- *         - BUFFER_SIZE: »º³åÇø¿Õ
+ * @brief è·å–é˜Ÿåˆ—å‰©ä½™ç©ºé—´
+ * @param queue é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @return å‰©ä½™ç©ºé—´
+ *         - 0: é˜Ÿåˆ—æ»¡
+ *         - 1~BUFFER_SIZE-1: æœ‰å‰©ä½™ç©ºé—´
+ *         - BUFFER_SIZE: é˜Ÿåˆ—ç©º
  */
 uint8_t Command_GetRemain(TOFCmd_t *queue) {
     return BUFFER_SIZE - Command_GetLength(queue);
@@ -67,19 +66,19 @@ uint8_t Command_GetRemain(TOFCmd_t *queue) {
 
 
 /**
- * @brief Ïò»º³åÇøĞ´ÈëÊı¾İ£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue ¶ÓÁĞÊµÀıÖ¸Õë
- * @param data  ÒªĞ´ÈëµÄÊı¾İÖ¸Õë
- * @param length ÒªĞ´ÈëµÄÊı¾İ³¤¶È
- * @return Êµ¼ÊĞ´ÈëµÄÊı¾İ³¤¶È£¨0±íÊ¾¿Õ¼ä²»×ãÎ´Ğ´Èë£©
+ * @brief å‘ç¼“å†²åŒºå†™å…¥æ•°æ®
+ * @param queue é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @param data  è¦å†™å…¥çš„æ•°æ®æŒ‡é’ˆ
+ * @param length è¦å†™å…¥çš„æ•°æ®é•¿åº¦
+ * @return å®é™…å†™å…¥çš„æ•°æ®é•¿åº¦ï¼ˆ0 è¡¨ç¤ºç©ºé—´ä¸è¶³æœªå†™å…¥ï¼‰
  */
 uint8_t Command_Write(TOFCmd_t *queue, uint8_t *data, uint8_t length) {
-    // Ê£Óà¿Õ¼ä²»×ã£¬Ö±½Ó·µ»Ø0
+    // å‰©ä½™ç©ºé—´ä¸è¶³ï¼Œç›´æ¥è¿”å› 0
     if (Command_GetRemain(queue) < length) {
         return 0;
     }
 
-    // ·ÖÇé¿ö¿½±´Êı¾İ£¨´¦Àí»·ĞÎ»º³åÇø¿ç±ß½ç£©
+    // åˆ†ä¸¤æ¬¡å†™å…¥æ•°æ®ï¼ˆå¤„ç†ç¯å½¢è¾¹ç•Œï¼‰
     if (queue->writeIndex + length < BUFFER_SIZE) {
         memcpy(queue->buffer + queue->writeIndex, data, length);
         queue->writeIndex += length;
@@ -94,32 +93,32 @@ uint8_t Command_Write(TOFCmd_t *queue, uint8_t *data, uint8_t length) {
 
 
 /**
- * @brief ³¢ÊÔ»ñÈ¡Ò»ÌõÖ¸Áî£¨´ø¶ÓÁĞ²ÎÊı£©
- * @param queue   ¶ÓÁĞÊµÀıÖ¸Õë
- * @param command Ö¸Áî´æ·Å»º³åÇøÖ¸Õë
- * @return »ñÈ¡µ½µÄÖ¸Áî³¤¶È£¨0±íÊ¾Î´ÕÒµ½ÍêÕûÖ¸Áî£©
+ * @brief å°è¯•è·å–ä¸€æ¡æŒ‡ä»¤
+ * @param queue   é˜Ÿåˆ—å®ä¾‹æŒ‡é’ˆ
+ * @param command æŒ‡ä»¤ç¼“å†²åŒºçš„æŒ‡é’ˆ
+ * @return è¯»å–åˆ°çš„æŒ‡ä»¤é•¿åº¦ï¼ˆ0 è¡¨ç¤ºæœªæ‰¾åˆ°æœ‰æ•ˆæŒ‡ä»¤ï¼‰
  */
 uint8_t Command_GetCommand(TOFCmd_t *queue, uint8_t *command) {
     while (1) {
-        // Êı¾İ³¤¶È²»×ãÖ¸Áî³¤¶È£¬Ö±½ÓÍË³ö
+        // æ•°æ®é•¿åº¦ä¸å¤ŸæŒ‡ä»¤é•¿åº¦ï¼Œç›´æ¥é€€å‡º
         uint8_t currLen = Command_GetLength(queue);
         if (currLen < COMMAND_LENGTH) {
             return 0;
         }
 
-        // Ğ£ÑéÖ¡Í·¡¢Ö¡Î²µÈ¸ñÊ½£¨¸ù¾İÊµ¼ÊĞ­Òéµ÷Õû£©
+        // æ ¡éªŒå¸§å¤´å’Œå¸§å°¾æ˜¯å¦ç¬¦åˆæ ¼å¼ï¼ˆæ ¹æ®å®é™…åè®®ä¿®æ”¹ï¼‰
         if (Command_Read(queue, queue->readIndex) != 0xAC ||
             Command_Read(queue, queue->readIndex + 1) != 0xCA ||
             Command_Read(queue, queue->readIndex + 8) != 0xDC ||
             Command_Read(queue, queue->readIndex + 9) != 0xCD ||
             Command_Read(queue, queue->readIndex + 7) == 0x00
         ) {
-            // ¸ñÊ½²»·û£¬Ìø¹ı1×Ö½Ú¼ÌĞøÕÒ
+            // æ ¼å¼ä¸å¯¹ï¼Œç§»åŠ¨ 1 å­—èŠ‚ç»§ç»­æ‰«æ
             Command_AddReadIndex(queue, 1);
             continue;
         }
 
-        // ÕÒµ½ÍêÕûÖ¸Áî£¬¿½±´²¢ÒÆ¶¯¶ÁË÷Òı
+        // æ‰¾åˆ°æœ‰æ•ˆæŒ‡ä»¤ï¼Œå¤åˆ¶åˆ°ç¼“å†²åŒº
         for (uint8_t i = 0; i < COMMAND_LENGTH; i++) {
             command[i] = Command_Read(queue, queue->readIndex + i);
         }
@@ -135,11 +134,11 @@ void SPI_Data_Init(void)
 
 void SPI_Encode_Data(void)
 {
-    //¸üĞÂ90-270¶ÈµÄÊı¾İ
+    // é›·è¾¾ 90~270 åº¦çš„æ•°æ®
     memcpy(SPI_DATA + 1, LIDAR_DISTANCE + 90, 180 * sizeof(uint16_t));
-    //¸üĞÂYAW
+    // YAW æ–¹å‘è§’
     SPI_DATA[181] = Lidar_Dir;
-    //¸üĞÂTOF_LR
+    // TOF å·¦å³è·ç¦»
     SPI_DATA[182] = TOF_Distance_L, SPI_DATA[183] = TOF_Distance_R;
 }
 
@@ -148,7 +147,7 @@ void Check_TimeOut(void)
     if(LIDAR_RESV_TIMEOUT > 20)
     {
         memset(SPI_DATA + 1, 0xFFFF, 180 * sizeof(uint16_t));
-        //¸üĞÂYAW
+        // YAW æ–¹å‘è§’
         SPI_DATA[181] = 0xFFFF;
         MX_USART1_UART_Init();
         HAL_UART_Receive_DMA(&LIDAR_USART, DATA, sizeof(DATA));

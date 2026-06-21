@@ -7,43 +7,43 @@
 #define Frame_B 0xAFFA
 #define Frame_E 0xBEEB
 
-// Ö¸Áî×îĞ¡³¤¶È
-#define COMMAND_LENGTH 10  
-// Ñ­»·»º³åÇø´óĞ¡£¨Á½¸ö´®¿Ú¹²ÓÃÍ¬Ò»·İ´óĞ¡¶¨Òå£©
-#define BUFFER_SIZE 20         
+// æŒ‡ä»¤æœ€å°é•¿åº¦
+#define COMMAND_LENGTH 10
+// å¾ªç¯é˜Ÿåˆ—ç»“æ„ä½“å¤§å°ï¼ˆå¿…é¡»å¤§äºåŒä¸€æ•°æ®åŒ…å¤§å°ï¼‰
+#define BUFFER_SIZE 20
 
-// Ñ­»·¶ÓÁĞ½á¹¹Ìå£¨Ã¿¸ö´®¿Ú¶ÔÓ¦Ò»¸öÊµÀı£©
+// å¾ªç¯é˜Ÿåˆ—ç»“æ„ä½“ï¼ˆæ¯ä¸ªå®ä¾‹å¯¹åº”ä¸€ä¸ªå®ä½“ï¼‰
 typedef struct {
-    uint8_t buffer[BUFFER_SIZE];  // Êı¾İ»º³åÇø
-    uint8_t readIndex;            // ¶ÁË÷Òı
-    uint8_t writeIndex;           // Ğ´Ë÷Òı
+    uint8_t buffer[BUFFER_SIZE];  // æ•°æ®ç¼“å†²åŒº
+    uint8_t readIndex;            // è¯»æŒ‡é’ˆ
+    uint8_t writeIndex;           // å†™æŒ‡é’ˆ
 } TOFCmd_t;
 
-// TOF_L ¶ÓÁĞÊµÀı£¨Íâ²¿Ğè¶¨Òå/ÉùÃ÷£©
-extern TOFCmd_t TOFCmd_L;  
-// TOF_R ¶ÓÁĞÊµÀı£¨Íâ²¿Ğè¶¨Òå/ÉùÃ÷£©
-extern TOFCmd_t TOFCmd_R;  
+// TOF_L çš„å®ä¾‹ï¼ˆå¤–éƒ¨è°ƒç”¨/ä¿®æ”¹ç”¨ï¼‰
+extern TOFCmd_t TOFCmd_L;
+// TOF_R çš„å®ä¾‹ï¼ˆå¤–éƒ¨è°ƒç”¨/ä¿®æ”¹ç”¨ï¼‰
+extern TOFCmd_t TOFCmd_R;
 extern uint16_t SPI_DATA[190];
 extern  uint8_t TOF_L_RESV_TIMEOUT, TOF_R_RESV_TIMEOUT, LIDAR_RESV_TIMEOUT;
 
 
-/* ----------------------- Í¨ÓÃ²Ù×÷º¯ÊıÉùÃ÷£¨´ø¶ÓÁĞ²ÎÊı£© ----------------------- */
-// Ôö¼Ó¶ÁË÷Òı£¨´ø¶ÓÁĞ²ÎÊı£©
+/* ----------------------- é€šç”¨æ“ä½œï¼ˆæ‰€æœ‰å®ä¾‹å…±ç”¨ï¼‰ ----------------------- */
+// ç§»åŠ¨é˜Ÿåˆ—è¯»æŒ‡é’ˆ
 void Command_AddReadIndex(TOFCmd_t *queue, uint8_t length);
 
-// °´Ë÷Òı¶ÁÈ¡Êı¾İ£¨´ø¶ÓÁĞ²ÎÊı£©
+// ä»é˜Ÿåˆ—ä¸­è¯»å–æ•°æ®
 uint8_t Command_Read(TOFCmd_t *queue, uint8_t i);
 
-// »ñÈ¡Î´´¦ÀíÊı¾İ³¤¶È£¨´ø¶ÓÁĞ²ÎÊı£©
+// è·å–æœªå¤„ç†æ•°æ®é•¿åº¦
 uint8_t Command_GetLength(TOFCmd_t *queue);
 
-// »ñÈ¡»º³åÇøÊ£Óà¿Õ¼ä£¨´ø¶ÓÁĞ²ÎÊı£©
+// è·å–é˜Ÿåˆ—å‰©ä½™ç©ºé—´
 uint8_t Command_GetRemain(TOFCmd_t *queue);
 
-// Ïò»º³åÇøĞ´ÈëÊı¾İ£¨´ø¶ÓÁĞ²ÎÊı£©
+// å‘ç¼“å†²åŒºå†™å…¥æ•°æ®
 uint8_t Command_Write(TOFCmd_t *queue, uint8_t *data, uint8_t length);
 
-// ³¢ÊÔ»ñÈ¡Ò»ÌõÖ¸Áî£¨´ø¶ÓÁĞ²ÎÊı£©
+// å°è¯•è·å–ä¸€æ¡æŒ‡ä»¤
 uint8_t Command_GetCommand(TOFCmd_t *queue, uint8_t *command);
 
 void SPI_Encode_Data(void);

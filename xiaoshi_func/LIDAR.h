@@ -9,19 +9,19 @@
 #define DETECT_RADIUS 400
 
 #define LIDAR_POINTS 360
-#define MAX_DISTANCE_DIFF 50     // ÔÊĞíµÄ×î´ó¾àÀë²¨¶¯£¬ºÁÃ×
-#define MAX_MISSING_POINTS 5      // ÔÊĞíµÄ×î´óÁ¬ĞøÎŞĞ§µãÊı
-#define MIN_VALID_POINTS 30       // ×îĞ¡ÓĞĞ§µãÊıÁ¿£¬ÓÃÓÚÈ·ÈÏÇ½±Ú
+#define MAX_DISTANCE_DIFF 50     // ç›¸é‚»ç‚¹ä¸å¢™é¢è·ç¦»çš„æœ€å¤§å·®å¼‚ (mm)
+#define MAX_MISSING_POINTS 5      // å¢™é¢æ£€æµ‹ä¸­å…è®¸çš„æœ€å¤§è¿ç»­æ— æ•ˆç‚¹æ•°
+#define MIN_VALID_POINTS 30       // æœ€å°æœ‰æ•ˆç‚¹æ•°ï¼Œä½äºæ­¤å€¼ä¸è®¤ä¸ºæ˜¯å¢™é¢
 
 
 
-// Ç½±Ú½á¹¹Ìå
+// å¢™é¢ç»“æ„ä½“
 typedef struct {
-    int start_angle;          // Ç½±ÚÆğÊ¼½Ç¶È
-    int end_angle;            // Ç½±Ú½áÊø½Ç¶È
-    float distance;           // Æ½¾ù¾àÀë
-    int angle;              // Ç½±ÚÏà¶ÔÓÚÕıÇ°·½µÄ½Ç¶È
-    int valid_points;         // ÓĞĞ§µãÊıÁ¿
+    int start_angle;          // å¢™é¢èµ·å§‹è§’åº¦
+    int end_angle;            // å¢™é¢ç»“æŸè§’åº¦
+    float distance;           // å¹³å‡è·ç¦»
+    int angle;                // å¢™é¢æ³•çº¿ä¸å‰æ–¹çš„å¤¹è§’
+    int valid_points;         // æœ‰æ•ˆç‚¹æ•°
 } Wall;
 
 extern uint16_t Lidar_Dir;
@@ -29,12 +29,12 @@ extern uint8_t DATA[LIDAR_RX_SIZE];
 extern bool Lidar_Rx_Finish_Flag;
 int Detect_LIDAR_DISTANCE(uint32_t begin_angle, uint32_t end_angle, uint32_t min_LIDAR_DISTANCE);
 
-//LIDARÁ¬½ÓµÄ´®¿Ú
+// LIDAR è¿æ¥çš„ä¸²å£
 #define LIDAR_USART huart1
 
-//ÓÃ»§Ê¹ÓÃº¯Êı
+// ç”¨æˆ·ä½¿ç”¨å‡½æ•°
 extern uint16_t LIDAR_DISTANCE[360];
-extern void Update_LIDAR(void); //Ö´ĞĞÒ»´Î¿ªÆôÊı¾İ½ÓÊÕ
-extern void Decode_Lidar_Data(void); //·ÅÔÚ½ÓÊÕÖĞ¶ÏÀï£¬×Ô¶¯½â°üÊı¾İ
-extern int Detect_LIDAR_DISTANCE(uint32_t begin_angle, uint32_t end_angle, uint32_t min_LIDAR_DISTANCE); //ÅĞ¶ÏÊÇ·ñÓĞÎïÌå¿¿½ü
+extern void Update_LIDAR(void);       // å¯åŠ¨ä¸€æ¬¡é›·è¾¾æ•°æ®æ¥æ”¶
+extern void Decode_Lidar_Data(void);  // åœ¨ä¸»å¾ªç¯ä¸­è°ƒç”¨ï¼Œè‡ªåŠ¨è§£ææ•°æ®
+extern int Detect_LIDAR_DISTANCE(uint32_t begin_angle, uint32_t end_angle, uint32_t min_LIDAR_DISTANCE); // åˆ¤æ–­æ˜¯å¦æ£€æµ‹åˆ°éšœç¢ç‰©
 #endif

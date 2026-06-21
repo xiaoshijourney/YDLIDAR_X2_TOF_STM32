@@ -1,4 +1,4 @@
-//³õÊ¼»¯¼ÓÈëUpdate_LIDAR();
+// åˆå§‹åŒ–: è°ƒç”¨ Update_LIDAR();
 
 
 /* LIDAR CODE BEGIN Includes */
@@ -13,44 +13,44 @@
 #include "command.h"
 
 /* LIDAR CODE BEGIN PV */
-uint16_t LIDAR_DISTANCE[360] = {0};    //360¶È·½Î»µÄ¾àÀë,mm
-uint8_t DATA[LIDAR_RX_SIZE] = {0};   //½ÓÊÕÀ×´ïÊı¾İµÄ»º³å³Ø
+uint16_t LIDAR_DISTANCE[360] = {0};    // 360åº¦æ–¹å‘çš„è·ç¦», mm
+uint8_t DATA[LIDAR_RX_SIZE] = {0};     // å­˜æ”¾é›·è¾¾æ•°æ®çš„ç¼“å†²åŒº
 bool Lidar_Rx_Finish_Flag = false;
 Wall main_wall;
 uint16_t Lidar_Dir = 0;
 /* LIDAR CODE BEGIN */
 
 
-// ¼ÆËã×ø±êµã
-void CalculatePoint(int angle, int radius, int* x, int* y) 
+// è®¡ç®—ç‚¹åæ ‡
+void CalculatePoint(int angle, int radius, int* x, int* y)
 {
     *x = 64 + (int)(radius * cos((double)angle * M_PI / 180.0));
     *y = 32 + (int)(radius * sin((double)angle * M_PI / 180.0));
 }
 
-// »æÖÆÀ×´ïµãÍ¼º¯Êı 
-void DrawRadarPoints(void) 
+// ç»˜åˆ¶é›·è¾¾å›¾åˆ°å±å¹•
+void DrawRadarPoints(void)
 {
     OLED_Clear();
     int unget = 0;
     int x, y;
-    for (int i = 0; i < 360; i++) 
+    for (int i = 0; i < 360; i++)
     {
-       if(LIDAR_DISTANCE[i] == 65535) //ÎŞĞ§µã
+       if(LIDAR_DISTANCE[i] == 65535) // æ— æ•ˆç‚¹
         {
             unget++;
             continue;
             //CalculatePoint(i, R_MAX + 8, &x, &y);
         }
-        else //¿ÉÓÃµã
+        else // æœ‰æ•ˆç‚¹
         {
-            int radius = LIDAR_DISTANCE[i] * R_MAX / DETECT_RADIUS; // ½«Êı×éÖµÓ³Éäµ½0 - R_MAX
+            int radius = LIDAR_DISTANCE[i] * R_MAX / DETECT_RADIUS; // å°†è·ç¦»å€¼æ˜ å°„åˆ° 0 - R_MAX
             //if (radius > R_MAX) radius = R_MAX;
             //printf("%d , %d\r", LIDAR_DISTANCE[i], radius);
             CalculatePoint(i, radius, &x, &y);
         }
         OLED_DrawPoint(x, y);
-       
+
     }
     OLED_DrawCircle(64, 32, 2, 1);
     //OLED_ShowNum(1, 1, unget, 3, OLED_6X8);
@@ -61,39 +61,39 @@ void DrawRadarPoints(void)
 
 
 
-//DMA_CIRCULARÄ£Ê½ÏÂ¸üĞÂLIDARÊı¾İ, Ö´ĞĞÒ»´Î¼´¿É
+// DMA_CIRCULAR æ¨¡å¼ä¸‹æ¥æ”¶é›·è¾¾æ•°æ®, æ‰§è¡Œä¸€æ¬¡å³å¯
 void Update_LIDAR(void)
 {
-    //DMA½ÓÊÕ
+    // å¯åŠ¨ DMA æ¥æ”¶
     HAL_UART_Receive_DMA(&LIDAR_USART, DATA, sizeof(DATA));
 }
 
 int Detect_Distance(uint32_t begin_angle, uint32_t end_angle, uint32_t min_distance)
 {
     if ((begin_angle > 359) || (end_angle > 359)) return 0;
-    //¼ÙÉè×îĞ¡
+    // åˆå§‹åŒ–æœ€å°å€¼
     int min_data = 65535, min_angle = 0;
-    if (end_angle >= begin_angle) 
+    if (end_angle >= begin_angle)
     {
-        //Õı³£·¶Î§
-        for (int i = begin_angle; i <= end_angle; i++) 
-        {
-            if (LIDAR_DISTANCE[i] < min_data && LIDAR_DISTANCE[i] != 0) min_angle = i, min_data = LIDAR_DISTANCE[i];
-        }
-    } 
-    else 
-    {
-        //¿ç0¶È·¶Î§
-        for (int i = begin_angle; i < 360; i++) 
-        {
-            if (LIDAR_DISTANCE[i] < min_data && LIDAR_DISTANCE[i] != 0) min_angle = i, min_data = LIDAR_DISTANCE[i];
-        }
-        for (int i = 0; i <= end_angle; i++) 
+        // æ­£å¸¸èŒƒå›´
+        for (int i = begin_angle; i <= end_angle; i++)
         {
             if (LIDAR_DISTANCE[i] < min_data && LIDAR_DISTANCE[i] != 0) min_angle = i, min_data = LIDAR_DISTANCE[i];
         }
     }
-    //printf("min£º%d mm\r", min_data);
+    else
+    {
+        // è·¨0åº¦èŒƒå›´
+        for (int i = begin_angle; i < 360; i++)
+        {
+            if (LIDAR_DISTANCE[i] < min_data && LIDAR_DISTANCE[i] != 0) min_angle = i, min_data = LIDAR_DISTANCE[i];
+        }
+        for (int i = 0; i <= end_angle; i++)
+        {
+            if (LIDAR_DISTANCE[i] < min_data && LIDAR_DISTANCE[i] != 0) min_angle = i, min_data = LIDAR_DISTANCE[i];
+        }
+    }
+    //printf("æœ€å°: %d mm\r", min_data);
     if (min_data < min_distance) return min_angle;
     return -1;
 }
@@ -107,7 +107,7 @@ int round_manual(float x) {
     }
 }
 
-// Ñ°ÕÒ×î´óµÄÇ½±Ú£¬ÈİÈÌ¶ª°üºÍ¾àÀë²¨¶¯
+// å¯»æ‰¾æœ€å¤§å¢™é¢ï¼ˆå›ºå®šèŒƒå›´çš„è·ç¦»ä¸å¢™é¢ï¼‰
 int findLargestWall(uint16_t* lidar_data, Wall* main_wall) {
     int best_start = -1;
     int best_end = -1;
@@ -117,28 +117,28 @@ int findLargestWall(uint16_t* lidar_data, Wall* main_wall) {
     int missing_points = 0;
     int valid_points = 0;
     float current_avg_distance = 0;
-    
-    // ±éÀú90µ½270¶È·¶Î§
+
+    // æ‰«æ 120~240 åº¦èŒƒå›´
     for (int i = 120; i < 240; i++) {
         uint16_t current_dist = lidar_data[i];
-        
-        // ´¦ÀíÎŞĞ§µã(65535)
+
+        // æ— æ•ˆç‚¹ (65535)
         if (current_dist == 65535) {
-            if (current_start == -1) continue; // ÉĞÎ´¿ªÊ¼¼ÇÂ¼Ç½±Ú
-            
+            if (current_start == -1) continue; // å°šæœªå¼€å§‹è®°å½•å¢™é¢
+
             missing_points++;
             if (missing_points > MAX_MISSING_POINTS) {
-                // Á¬ĞøÎŞĞ§µã¹ı¶à£¬½áÊøµ±Ç°Ç½±Ú
+                // æ— æ•ˆç‚¹å¤ªå¤šï¼Œç»“æŸå½“å‰å¢™é¢
                 current_end = i - 1;
-                
-                // ¼ì²éÊÇ·ñÊÇ¸üºÃµÄÇ½±ÚºòÑ¡
+
+                // æ£€æŸ¥æ˜¯å¦æ˜¯æ›´å¥½çš„å¢™é¢å€™é€‰
                 if (valid_points > best_valid_points && valid_points >= MIN_VALID_POINTS) {
                     best_start = current_start;
                     best_end = current_end;
                     best_valid_points = valid_points;
                 }
-                
-                // ÖØÖÃ×´Ì¬
+
+                // é‡ç½®çŠ¶æ€
                 current_start = -1;
                 missing_points = 0;
                 valid_points = 0;
@@ -146,64 +146,64 @@ int findLargestWall(uint16_t* lidar_data, Wall* main_wall) {
             }
             continue;
         }
-        
-        // ÖØÖÃÁ¬ĞøÎŞĞ§µã¼ÆÊı
+
+        // æœ‰æ•ˆç‚¹ï¼Œæ¸…é›¶è¿ç»­æ— æ•ˆè®¡æ•°
         missing_points = 0;
-        
-        // ¿ªÊ¼ĞÂÇ½±Ú»òÑÓĞøµ±Ç°Ç½±Ú
+
+        // å¼€å§‹æ–°å¢™é¢æˆ–å»¶ç»­å½“å‰å¢™é¢
         if (current_start == -1) {
-            // ¿ªÊ¼ĞÂÇ½±Ú
+            // å¼€å§‹æ–°å¢™é¢
             current_start = i;
             valid_points = 1;
             current_avg_distance = current_dist;
         } else {
-            // ¼ÆËãÓëµ±Ç°Æ½¾ù¾àÀëµÄ²îÒì
+            // è®¡ç®—ä¸å½“å‰å¹³å‡è·ç¦»çš„å·®å¼‚
             float diff = fabs(current_dist - current_avg_distance);
-            
-            // Èç¹û²îÒìÔÚÔÊĞí·¶Î§ÄÚ£¬ÑÓĞøµ±Ç°Ç½±Ú
+
+            // è·ç¦»åœ¨å®¹è®¸èŒƒå›´å†…ï¼Œå»¶ç»­å½“å‰å¢™é¢
             if (diff <= MAX_DISTANCE_DIFF) {
-                // ¸üĞÂÆ½¾ù¾àÀë (Ê¹ÓÃÔöÁ¿¸üĞÂÒÔ±ÜÃâÀÛ»ıÎó²î)
-                current_avg_distance = current_avg_distance + 
+                // æ›´æ–°å¹³å‡è·ç¦» (ä½¿ç”¨å¢é‡è®¡ç®—é¿å…ç´¯è®¡è¯¯å·®)
+                current_avg_distance = current_avg_distance +
                                      (current_dist - current_avg_distance) / (valid_points + 1);
                 valid_points++;
             } else {
-                // ²îÒì¹ı´ó£¬½áÊøµ±Ç°Ç½±Ú
+                // è·ç¦»å·®å¤ªå¤§ï¼Œç»“æŸå½“å‰å¢™é¢
                 current_end = i - 1;
-                
-                // ¼ì²éÊÇ·ñÊÇ¸üºÃµÄÇ½±ÚºòÑ¡
+
+                // æ£€æŸ¥æ˜¯å¦æ˜¯æ›´å¥½çš„å¢™é¢å€™é€‰
                 if (valid_points > best_valid_points && valid_points >= MIN_VALID_POINTS) {
                     best_start = current_start;
                     best_end = current_end;
                     best_valid_points = valid_points;
                 }
-                
-                // ¿ªÊ¼ĞÂÇ½±Ú
+
+                // å¼€å§‹æ–°å¢™é¢
                 current_start = i;
                 valid_points = 1;
                 current_avg_distance = current_dist;
             }
         }
     }
-    
-    // ´¦Àí×îºóÒ»¸öÇ½±Ú
+
+    // å¤„ç†æœ€åä¸€æ®µå¢™é¢
     if (current_start != -1) {
         current_end = 239;
-        
-        // ¼ì²éÊÇ·ñÊÇ¸üºÃµÄÇ½±ÚºòÑ¡
+
+        // æ£€æŸ¥æ˜¯å¦æ˜¯æ›´å¥½çš„å¢™é¢å€™é€‰
         if (valid_points > best_valid_points && valid_points >= MIN_VALID_POINTS) {
             best_start = current_start;
             best_end = current_end;
             best_valid_points = valid_points;
         }
     }
-    
-    // Èç¹ûÕÒµ½Ç½±Ú£¬¼ÆËãÆäÊôĞÔ
+
+    // å¦‚æœæ‰¾åˆ°å¢™é¢ï¼Œè®¡ç®—å‚æ•°
     if (best_start != -1) {
         main_wall->start_angle = best_start;
         main_wall->end_angle = best_end;
         main_wall->valid_points = best_valid_points;
-        
-        // ¼ÆËãÆ½¾ù¾àÀë£¬ºöÂÔÎŞĞ§µã
+
+        // è®¡ç®—å¹³å‡è·ç¦»ï¼Œè·³è¿‡æ— æ•ˆå€¼
         float sum_dist = 0;
         int valid_count = 0;
         for (int i = best_start; i <= best_end; i++) {
@@ -213,54 +213,54 @@ int findLargestWall(uint16_t* lidar_data, Wall* main_wall) {
             }
         }
         main_wall->distance = sum_dist / valid_count;
-        
-        // ¼ÆËãÇ½±ÚÄâºÏÖ±ÏßµÄ½Ç¶È
+
+        // è®¡ç®—å¢™é¢æ‰€åœ¨ç›´çº¿çš„è§’åº¦
         float sum_x = 0, sum_y = 0;
         float sum_xx = 0, sum_xy = 0;
-        
-        // ÊÕ¼¯ÓĞĞ§µã²¢×ª»»ÎªµÑ¿¨¶û×ø±ê
+
+        // æ”¶é›†æœ‰æ•ˆç‚¹å¹¶è½¬æ¢ä¸ºç¬›å¡å°”åæ ‡
         for (int i = best_start; i <= best_end; i++) {
             if (lidar_data[i] != 65535) {
                 float angle_rad = (i - 90) * M_PI / 180.0f;
                 float x = lidar_data[i] * cosf(angle_rad);
                 float y = lidar_data[i] * sinf(angle_rad);
-                
+
                 sum_x += x;
                 sum_y += y;
                 sum_xx += x * x;
                 sum_xy += x * y;
             }
         }
-        
-        // ¼ÆËãÄâºÏÖ±ÏßµÄĞ±ÂÊ k = ¦¤y/¦¤x
+
+        // è®¡ç®—æ‹Ÿåˆç›´çº¿çš„æ–œç‡ k = Î”y/Î”x
         float delta_x = sum_xx - sum_x * sum_x / valid_count;
         float delta_y = sum_xy - sum_x * sum_y / valid_count;
-        
-        // ¼ÆËãÄâºÏÖ±ÏßµÄ½Ç¶È£¨ÓëxÖáµÄ¼Ğ½Ç£©
+
+        // è®¡ç®—æ‹Ÿåˆç›´çº¿çš„è§’åº¦ï¼ˆä¸xè½´çš„å¤¹è§’ï¼‰
         float line_angle_rad;
         if (fabs(delta_x) < 1e-6) {
-            // ´¹Ö±Ç½£¨Æ½ĞĞÓÚyÖá£©
+            // å‚ç›´å¢™é¢ï¼ˆå¹³è¡Œäºyè½´ï¼‰
             line_angle_rad = M_PI / 2;
         } else {
             line_angle_rad = atan2f(delta_y, delta_x);
         }
-        
-        // ¼ÆËãÇ½±Ú·¨ÏòÁ¿µÄ½Ç¶È£¨´¹Ö±ÓÚÇ½±ÚµÄ·½Ïò£©
+
+        // è®¡ç®—å¢™é¢æ³•çº¿çš„æ–¹å‘ï¼ˆå‚ç›´äºå¢™é¢çš„æ–¹å‘ï¼‰
         float normal_angle_rad = line_angle_rad + M_PI / 2;
-        
-//        // ¹æ·¶»¯µ½ [-¦Ğ, ¦Ğ]
+
+//        // è§„èŒƒåŒ–åˆ° [-Ï€, Ï€]
         while (normal_angle_rad > M_PI) normal_angle_rad -= 2 * M_PI;
         while (normal_angle_rad < -M_PI) normal_angle_rad += 2 * M_PI;
-        
-        // ×ª»»Îª½Ç¶ÈÖÆ£¬²¢µ÷Õû·½Ïò£ºÕıÇ°·½Îª0£¬Æ«×óÎª¸º£¬Æ«ÓÒÎªÕı
+
+        // è½¬æ¢ä¸ºè§’åº¦åˆ¶ï¼ˆæ­£å‰æ–¹ä¸º0ï¼Œå·¦åä¸ºæ­£ï¼Œå³åä¸ºè´Ÿï¼‰
         int angle_deg = round_manual(normal_angle_rad * 180.0f / M_PI);
-        
-        // ·ûºÅµ÷Õû¿É¸ù¾İÊµ¼Ê×ø±êÏµºÍĞı×ª·½Ïòµ÷Õû
+
+        // è¿™é‡Œå¯æ ¹æ®å®é™…åæ ‡ç³»è°ƒæ•´æ—‹è½¬æ–¹å‘
         main_wall->angle = angle_deg;
-        
+
         return 1;
     }
-    
+
     return 0;
 }
 
@@ -268,15 +268,15 @@ void Find_Wall_Angle(void)
 {
     if (findLargestWall(LIDAR_DISTANCE, &main_wall)) {
         Lidar_Dir = main_wall.angle;
-//        USBVcom_printf("¼ì²âµ½×î´óÇ½±Ú:");
-//        USBVcom_printf("  ÆğÊ¼½Ç¶È: %d ¶È", main_wall.start_angle);
-//        USBVcom_printf("  ½áÊø½Ç¶È: %d ¶È", main_wall.end_angle);
-//        USBVcom_printf("  ÓĞĞ§µãÊı: %d", main_wall.valid_points);
-//        USBVcom_printf("  Æ½¾ù¾àÀë: %.2f ºÁÃ×", main_wall.distance);
-//        USBVcom_printf("  ÓëÕıÇ°·½¼Ğ½Ç: %.2f ¶È\n", main_wall.angle);
+//        USBVcom_printf("æ£€æµ‹åˆ°æ­£å‰æ–¹:");
+//        USBVcom_printf("  èµ·å§‹è§’åº¦: %d åº¦", main_wall.start_angle);
+//        USBVcom_printf("  ç»“æŸè§’åº¦: %d åº¦", main_wall.end_angle);
+//        USBVcom_printf("  æœ‰æ•ˆç‚¹æ•°: %d", main_wall.valid_points);
+//        USBVcom_printf("  å¹³å‡è·ç¦»: %.2f æ¯«ç±³", main_wall.distance);
+//        USBVcom_printf("  ä¸å‰æ–¹å¤¹è§’: %.2f åº¦\n", main_wall.angle);
     } else {
         Lidar_Dir = 0xFFFF;
-        //USBVcom_printf("Î´¼ì²âµ½Ç½±Ú\n");
+        //USBVcom_printf("æœªæ£€æµ‹åˆ°å¢™é¢\n");
     }
 }
 
@@ -285,63 +285,63 @@ void Decode_Lidar_Data(void)
     if(Lidar_Rx_Finish_Flag == true)
     {
         Lidar_Rx_Finish_Flag = false;
-        
-        HAL_UART_DMAPause(&LIDAR_USART);
-        // ³õÊ¼»¯¾àÀëÊı×éÎª×î´óÖµ£¨65535£©£¬±íÊ¾Î´»ñÈ¡µ½Êı¾İ
-        memset(LIDAR_DISTANCE, 0xFFFF, 360 * sizeof(uint16_t));
-        
-        // »º´æDATA»º³åÇø´óĞ¡£¬±ÜÃâÖØ¸´¼ÆËã
-        const uint16_t data_size = sizeof(DATA);
-        
-        uint16_t i = 0; // ±éÀú»º³åÇøµÄË÷Òı
 
-        while (i < data_size) 
+        HAL_UART_DMAPause(&LIDAR_USART);
+        // åˆå§‹åŒ–è·ç¦»æ•°ç»„ä¸ºæœ€å¤§å€¼ (65535)ï¼Œè¡¨ç¤ºæœªè·å–åˆ°æ•°æ®
+        memset(LIDAR_DISTANCE, 0xFFFF, 360 * sizeof(uint16_t));
+
+        // éå† DATA æ•°ç»„ï¼ˆå¤§å°æœ‰é™ï¼Œéœ€å¤„ç†é‡å¤è¦†ç›–ï¼‰
+        const uint16_t data_size = sizeof(DATA);
+
+        uint16_t i = 0; // éå†æ•°ç»„çš„ç´¢å¼•
+
+        while (i < data_size)
         {
-            // ±ß½ç¼ì²é1£ºÈ·±£·ÃÎÊDATA[i+1]¡¢DATA[i+3]Ê±²»Ô½½ç
+            // è¾¹ç•Œæ£€æŸ¥1ï¼šç¡®ä¿è®¿é—® DATA[i+1] å’Œ DATA[i+3] æ—¶ä¸ä¼šè¶Šç•Œ
             if (i + 10 >= data_size)
             {
                 i++;
                 break;
             }
-            
-            // Æ¥ÅäÊı¾İ°üÖ¡Í·£¨0xAA 0x55£©£¬ÇÒÅÅ³ıÌØ¶¨ÎŞĞ§ÀàĞÍ£¨DATA[i+3] != 0x01£©
-            if (DATA[i] == 0xAA && DATA[i+1] == 0x55 && DATA[i+3] != 0x01) 
+
+            // åŒ¹é…æ•°æ®åŒ…å¸§å¤´ (0xAA 0x55)ï¼ŒåŒæ—¶æ’é™¤ç‰¹æ®Šç±»å‹ (DATA[i+3] != 0x01)
+            if (DATA[i] == 0xAA && DATA[i+1] == 0x55 && DATA[i+3] != 0x01)
             {
                 const uint8_t len = DATA[i+3];
                 const uint16_t packet_total_len = len * 2 + 10;
-                
-                // ±ß½ç¼ì²é2£ºÈ·±£µ±Ç°Êı¾İ°üÍêÕû£¬±ÜÃâ½âÎöÊ±Ô½½ç
+
+                // è¾¹ç•Œæ£€æŸ¥2ï¼šç¡®ä¿å½“å‰æ•°æ®åŒ…ä¸ä¼šè¶…å‡ºæ•°ç»„èŒƒå›´æ—¶è¶Šç•Œ
                 if (i + packet_total_len > data_size)
                 {
-                    i++; // Êı¾İ°ü²»ÍêÕû£¬Ìø¹ıµ±Ç°×Ö½Ú
+                    i++; // æ•°æ®åŒ…ä¸å®Œæ•´ï¼Œè·³è¿‡å½“å‰å­—èŠ‚
                     break;
                 }
-                
+
                 const uint16_t start_angle_raw = (DATA[i+5] << 8) | DATA[i+4];
                 const uint16_t end_angle_raw = (DATA[i+7] << 8) | DATA[i+6];
-                const float begin_angle = start_angle_raw / 2.0f / 64.0f; // ÆğÊ¼½Ç¶È£¨¶È£©
-                const float end_angle = end_angle_raw / 2.0f / 64.0f;     // ½áÊø½Ç¶È£¨¶È£©
+                const float begin_angle = start_angle_raw / 2.0f / 64.0f; // èµ·å§‹è§’åº¦ï¼ˆåº¦ï¼‰
+                const float end_angle = end_angle_raw / 2.0f / 64.0f;     // ç»“æŸè§’åº¦ï¼ˆåº¦ï¼‰
 
-                
-                // ¼ÆËã½Ç¶È²îÖµ£¨´¦Àí¿ç360¶ÈµÄÇé¿ö£©
+
+                // è®¡ç®—è§’åº¦å·®å€¼ï¼ˆå¤„ç†è¶…è¿‡360åº¦çš„æƒ…å†µï¼‰
                 float diff_angle = end_angle - begin_angle;
                 if (diff_angle <= 0)
                 {
-                    diff_angle += 360.0f; // Èô½áÊø½ÇĞ¡ÓÚÆğÊ¼½Ç£¬ÊÓÎª¿ç360¶È
+                    diff_angle += 360.0f; // ç»“æŸè§’åº¦å°äºèµ·å§‹è§’åº¦ï¼Œåˆ™åŠ ä¸Š 360
                 }
-                
 
-                // ¼ÆËãµ¥²½½Ç¶ÈÔöÁ¿£¨±ÜÃâlen=1Ê±³ıÒÔ0£©
+
+                // è®¡ç®—å•ä¸ªè§’åº¦çš„è·ç¦»ï¼ˆå½“ len=1 æ—¶ï¼Œè§’åº¦ä¸º0ï¼‰
                 const float delta_angle = (len > 1) ? (diff_angle / (len - 1)) : 0.0f;
-                
-                
-                
-                //printf("ÆğÊ¼½Ç¶È½Ç¶È£º%d£¬ ½Ç±ä»¯Á¿£º%f\r", begin_angle, delta_angle);
-                //nÖ¸Ïò´¦ÀíÎ»ÖÃ£¬m´ú±í´¦Àí´ÎÊı
+
+
+
+                //printf("èµ·å§‹è§’åº¦: %d è§’åº¦å˜åŒ–é‡: %f\r", begin_angle, delta_angle);
+                //næŒ‡å‘æ•°æ®ä½ç½®ï¼Œmæ˜¯æ•°æ®ç´¢å¼•
                for (int m = 0; m < len; m++)
                 {
-                    const int data_idx = i + 10 + m * 2; // µ±Ç°Êı¾İÔÚ»º³åÇøÖĞµÄË÷Òı
-                    // ÌáÈ¡¾àÀëÔ­Ê¼Öµ£¨2×Ö½Ú£©£¬×ª»»ÎªÊµ¼Ê¾àÀë£¨mm£©
+                    const int data_idx = i + 10 + m * 2; // å½“å‰æ•°æ®åœ¨ç¼“å†²åŒºä¸­çš„ç´¢å¼•
+                    // è·å–è·ç¦»åŸå§‹å€¼ï¼ˆ2å­—èŠ‚ï¼‰ï¼Œè½¬æ¢ä¸ºå®é™…è·ç¦»ï¼ˆmmï¼‰
                     const uint16_t distance_raw = (DATA[data_idx + 1] << 8) | DATA[data_idx];
                     if (distance_raw == 0)
                     {
@@ -349,12 +349,12 @@ void Decode_Lidar_Data(void)
                     }
                     const float distance = distance_raw / 4.0f;
 
-                    // ¼ÆËã½Ç¶ÈĞŞÕıÖµ£¨¸ù¾İ¾àÀëĞŞÕı£©
+                    // è®¡ç®—è§’åº¦ä¿®æ­£å€¼ï¼ˆæ ¹æ®è·ç¦»æ•°æ®ï¼‰
                     const float angcorrect =  (atan(21.8f * (155.3f - distance) / (155.3f * distance)) * 180.0f / M_PI);
-                    
-                    // ¼ÆËã×îÖÕ½Ç¶È£¨º¬ĞŞÕı£©
+
+                    // è®¡ç®—æœ€ç»ˆè§’åº¦ï¼ˆçº¿æ€§æ’å€¼ï¼‰
                     float final_angle_float = begin_angle + m * delta_angle + angcorrect;
-                    // ĞŞÕı½Ç¶Èµ½0~359¶È·¶Î§
+                    // ç¡®ä¿è§’åº¦åœ¨ 0~359 åº¦èŒƒå›´å†…
                     int final_angle = (int)final_angle_float;
                     if (final_angle < 0)
                     {
@@ -365,33 +365,31 @@ void Decode_Lidar_Data(void)
                         final_angle -= 360;
                     }
 
-                    // ¸üĞÂ¾àÀëÊı×é£¨½ö±£Áô¸üĞ¡µÄ¾àÀëÖµ£¬±ÜÃâÕÏ°­ÎïÊı¾İ¶ªÊ§£©
+                    // æ›´æ–°è·ç¦»æ•°ç»„ï¼ˆä¿ç•™æœ€å°çš„è·ç¦»å€¼ï¼Œå› ä¸ºéšœç¢ç‰©æ•°æ®å¯èƒ½ä¼šä¸¢å¤±ï¼‰
                     if (distance < LIDAR_DISTANCE[final_angle])
                     {
                         LIDAR_DISTANCE[final_angle] = (uint16_t)distance;
                     }
                 }
-                // ÒÆ¶¯Ë÷Òıµ½µ±Ç°Êı¾İ°üÄ©Î²£¨Ìø¹ıÒÑ´¦ÀíÊı¾İ£©
+                // ç§»åŠ¨ç´¢å¼•åˆ°å½“å‰æ•°æ®åŒ…æœ«å°¾ï¼ˆè·³è¿‡å·²å¤„ç†æ•°æ®ï¼‰
                 i += packet_total_len;
 
             }
-            else 
+            else
             {
                 i++;
             }
         }
         HAL_UART_DMAResume(&LIDAR_USART);
 
-        //ÔÚOLED»­³öÀ×´ïÍ¼
+        // åœ¨ OLED ä¸Šç”»é›·è¾¾å›¾
         //DrawRadarPoints();
-        //ÕÒ³öÓëÇ½±ÚµÄÆ«ÒÆÁ¿
+        // æ‰¾å‡ºæ­£å‰æ–¹å¢™é¢çš„åè½¬è§’
         Find_Wall_Angle();
 //        OLED_Update();
         //USBVcom_printf("LIDAR_FINISH\n\r");
 //        int min_dis = Detect_Distance(1, 350, 300);
-//        if (min_dis > 0) USBVcom_printf("¼ì²âµ½ÎïÌå¿¿½ü£¬·½Ïò£º%d\n\r", min_dis);
+//        if (min_dis > 0) USBVcom_printf("æ£€æµ‹åˆ°éšœç¢ç‰©, è§’åº¦: %d\n\r", min_dis);
     }
 
 }
-
-
